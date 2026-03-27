@@ -116,7 +116,7 @@ const HeroSection = () => {
               {/* Editor top bar */}
               <div className="flex items-center gap-2 mb-5 pb-4 border-b border-border">
                 <span className="w-3 h-3 rounded-full bg-destructive/60" />
-                <span className="w-3 h-3 rounded-full bg-yellow-500/60" />
+                <span className="w-3 h-3 rounded-full bg-accent/40" />
                 <span className="w-3 h-3 rounded-full bg-green-500/60" />
                 <span className="ml-3 text-xs font-mono text-muted-foreground">portfolio.jsx</span>
               </div>
