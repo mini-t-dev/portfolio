@@ -31,14 +31,18 @@ const HeroSection = () => {
           </motion.div>
 
           <h1 className="font-heading font-bold text-5xl md:text-7xl lg:text-8xl leading-tight mb-6">
-            Développeur
+            Salut, moi c'est
             <br />
-            <span className="text-gradient">Full Stack</span>
+            <span className="text-gradient">Votre Nom</span>
+            <span className="inline-block ml-3 animate-bounce">👋</span>
           </h1>
 
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
-            Je crée des expériences web modernes, performantes et élégantes.
-            Passionné par le code propre et les interfaces soignées.
+          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-4 leading-relaxed">
+            Développeur passionné qui transforme vos idées en
+            <span className="text-primary font-semibold"> expériences web mémorables</span>.
+          </p>
+          <p className="text-base text-muted-foreground/70 max-w-xl mx-auto mb-10 leading-relaxed">
+            J'adore créer des interfaces élégantes et des solutions qui font la différence. Envie de collaborer ? 🚀
           </p>
 
           <div className="flex items-center justify-center gap-4 mb-16">
