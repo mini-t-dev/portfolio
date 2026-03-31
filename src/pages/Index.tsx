@@ -7,15 +7,26 @@ import Footer from "@/components/portfolio/Footer";
 import { usePortfolioData } from "@/hooks/usePortfolioData";
 
 const Index = () => {
-  const { skills, projects, isAdmin, setIsAdmin, addSkill, removeSkill, addProject, removeProject } = usePortfolioData();
+  const {
+    skills,
+    projects,
+    profile,
+    isLoading,
+    addSkill,
+    removeSkill,
+    addProject,
+    removeProject,
+    sendContactMessage,
+  } = usePortfolioData();
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar isAdmin={isAdmin} onToggleAdmin={() => setIsAdmin((prev) => !prev)} />
-      <HeroSection />
-      <SkillsSection skills={skills} isAdmin={isAdmin} onAdd={addSkill} onRemove={removeSkill} />
-      <ProjectsSection projects={projects} isAdmin={isAdmin} onAdd={addProject} onRemove={removeProject} />
-      <ContactSection />
+      <Navbar />
+      <HeroSection profile={profile} />
+      {isLoading && <p className="container mx-auto px-6 text-sm text-muted-foreground">Chargement des données...</p>}
+      <SkillsSection skills={skills} isAdmin={false} onAdd={addSkill} onRemove={removeSkill} />
+      <ProjectsSection projects={projects} isAdmin={false} onAdd={addProject} onRemove={removeProject} />
+      <ContactSection onSubmitMessage={sendContactMessage} />
       <Footer />
     </div>
   );

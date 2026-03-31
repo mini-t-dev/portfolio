@@ -6,8 +6,8 @@ import type { Project } from "@/hooks/usePortfolioData";
 interface ProjectsSectionProps {
   projects: Project[];
   isAdmin: boolean;
-  onAdd: (project: Omit<Project, "id">) => void;
-  onRemove: (id: string) => void;
+  onAdd: (project: Omit<Project, "id">) => Promise<void>;
+  onRemove: (id: string) => Promise<void>;
 }
 
 const ProjectsSection = ({ projects, isAdmin, onAdd, onRemove }: ProjectsSectionProps) => {
@@ -16,26 +16,33 @@ const ProjectsSection = ({ projects, isAdmin, onAdd, onRemove }: ProjectsSection
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
   const [link, setLink] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    onAdd({
-      title: title.trim(),
-      description: description.trim(),
-      tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
-      link: link.trim() || "#",
-      image: "",
-    });
-    setTitle("");
-    setDescription("");
-    setTags("");
-    setLink("");
-    setShowForm(false);
+    try {
+      await onAdd({
+        title: title.trim(),
+        description: description.trim(),
+        tags: tags.split(",").map((t) => t.trim()).filter(Boolean),
+        link: link.trim() || "#",
+        image: "",
+      });
+      setTitle("");
+      setDescription("");
+      setTags("");
+      setLink("");
+      setShowForm(false);
+      setSubmitError(null);
+    } catch {
+      setSubmitError("Impossible d'ajouter le projet (token admin/API).");
+    }
   };
 
   return (
     <section id="projects" className="py-24 relative">
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_85%_20%,hsl(var(--primary)/0.10),transparent_42%),radial-gradient(circle_at_15%_90%,hsl(200_90%_55%/0.08),transparent_40%)]" />
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -69,7 +76,8 @@ const ProjectsSection = ({ projects, isAdmin, onAdd, onRemove }: ProjectsSection
                 <FolderOpen className="w-12 h-12 text-muted-foreground/30" />
                 {isAdmin && (
                   <button
-                    onClick={() => onRemove(project.id)}
+                    onClick={() => void onRemove(project.id)}
+                    aria-label={`Supprimer ${project.title}`}
                     className="absolute top-3 right-3 p-1.5 rounded-lg bg-destructive/80 text-destructive-foreground opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -143,6 +151,7 @@ const ProjectsSection = ({ projects, isAdmin, onAdd, onRemove }: ProjectsSection
                     Annuler
                   </button>
                 </div>
+                {submitError && <p className="text-xs text-rose-600">{submitError}</p>}
               </form>
             )}
           </motion.div>

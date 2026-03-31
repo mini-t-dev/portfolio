@@ -1,7 +1,41 @@
 import { motion } from "framer-motion";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
+import { useState } from "react";
 
-const ContactSection = () => {
+interface ContactSectionProps {
+  onSubmitMessage: (payload: { name: string; email: string; subject: string; message: string }) => Promise<void>;
+}
+
+const ContactSection = ({ onSubmitMessage }: ContactSectionProps) => {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+  const [status, setStatus] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    try {
+      // Direct mailto link generation
+      const mailtoLink = `mailto:tovonirinamichel@gmail.com?subject=${encodeURIComponent(
+        formData.subject
+      )}&body=${encodeURIComponent(`Nom: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`)}`;
+      
+      window.location.href = mailtoLink;
+
+      setFormData({ name: "", email: "", subject: "", message: "" });
+      setStatus("Prêt à envoyer via votre client mail.");
+    } catch {
+      setStatus("Impossible de préparer le message.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <section id="contact" className="py-24 relative">
       <div className="container mx-auto px-6">
@@ -36,9 +70,9 @@ const ContactSection = () => {
             </p>
 
             {[
-              { icon: Mail, label: "Email", value: "contact@monportfolio.dev" },
-              { icon: Phone, label: "Téléphone", value: "+33 6 00 00 00 00" },
-              { icon: MapPin, label: "Localisation", value: "Paris, France" },
+              { icon: Mail, label: "Email", value: "tovonirinamichel@gmail.com" },
+              { icon: Phone, label: "Téléphone", value: "+261  38  47 046  34" },
+              { icon: MapPin, label: "Localisation", value: "Antananarivo, Madagascar" },
             ].map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border">
                 <div className="p-3 rounded-lg bg-primary/10">
@@ -59,35 +93,49 @@ const ContactSection = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
             className="space-y-4"
-            onSubmit={(e) => e.preventDefault()}
+            onSubmit={handleSubmit}
           >
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <input
+                value={formData.name}
+                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="Nom"
+                required
                 className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
               />
               <input
+                value={formData.email}
+                onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                 placeholder="Email"
                 type="email"
+                required
                 className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
               />
             </div>
             <input
+              value={formData.subject}
+              onChange={(e) => setFormData((prev) => ({ ...prev, subject: e.target.value }))}
               placeholder="Sujet"
+              required
               className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 transition-colors"
             />
             <textarea
+              value={formData.message}
+              onChange={(e) => setFormData((prev) => ({ ...prev, message: e.target.value }))}
               placeholder="Votre message..."
               rows={5}
+              required
               className="w-full px-4 py-3 rounded-xl bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 resize-none transition-colors"
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold hover:opacity-90 transition-opacity disabled:opacity-60"
             >
               <Send className="w-4 h-4" />
-              Envoyer le message
+              {isSubmitting ? "Envoi..." : "Envoyer le message"}
             </button>
+            {status && <p className="text-sm text-muted-foreground">{status}</p>}
           </motion.form>
         </div>
       </div>

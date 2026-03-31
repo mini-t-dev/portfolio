@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { api, withAdminHeaders } from "@/lib/api";
 
 export interface Skill {
   id: string;
@@ -14,6 +15,31 @@ export interface Project {
   tags: string[];
   link: string;
   image: string;
+}
+
+export interface Profile {
+  id: string;
+  displayName: string;
+  title: string;
+  bio: string;
+  photoUrl: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  email: string;
+}
+
+export interface AdminCredentials {
+  email: string;
+  password: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  createdAt: string;
 }
 
 const defaultSkills: Skill[] = [
@@ -54,42 +80,140 @@ const defaultProjects: Project[] = [
   },
 ];
 
-function loadFromStorage<T>(key: string, fallback: T): T {
-  try {
-    const stored = localStorage.getItem(key);
-    if (stored) return JSON.parse(stored);
-  } catch {}
-  return fallback;
-}
+const ADMIN_TOKEN_STORAGE_KEY = "portfolio_admin_jwt";
+
+const defaultProfile: Profile = {
+  id: "default-profile",
+  displayName: "Michel",
+  title: "Developpeur Full-Stack",
+  bio: "Je conçois des produits web et mobile robustes avec un rendu moderne et performant.",
+  photoUrl: "",
+  githubUrl: "#",
+  linkedinUrl: "#",
+  email: "tovonirinamichel@gmail.com",
+};
 
 export function usePortfolioData() {
-  const [skills, setSkills] = useState<Skill[]>(() => loadFromStorage("portfolio_skills", defaultSkills));
-  const [projects, setProjects] = useState<Project[]>(() => loadFromStorage("portfolio_projects", defaultProjects));
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [skills, setSkills] = useState<Skill[]>(defaultSkills);
+  const [projects, setProjects] = useState<Project[]>(defaultProjects);
+  const [profile, setProfile] = useState<Profile>(defaultProfile);
+  const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [adminToken, setAdminToken] = useState<string>(() => localStorage.getItem(ADMIN_TOKEN_STORAGE_KEY) ?? "");
+
+  const isAdmin = useMemo(() => Boolean(adminToken), [adminToken]);
 
   useEffect(() => {
-    localStorage.setItem("portfolio_skills", JSON.stringify(skills));
-  }, [skills]);
+    const fetchPortfolioData = async () => {
+      setIsLoading(true);
+      const [skillsResult, projectsResult, profileResult] = await Promise.allSettled([
+        api.get<Skill[]>("/portfolio/skills"),
+        api.get<Project[]>("/portfolio/projects"),
+        api.get<Profile>("/portfolio/profile"),
+      ]);
 
-  useEffect(() => {
-    localStorage.setItem("portfolio_projects", JSON.stringify(projects));
-  }, [projects]);
+      if (skillsResult.status === "fulfilled" && Array.isArray(skillsResult.value.data)) {
+        setSkills(skillsResult.value.data);
+      }
 
-  const addSkill = (skill: Omit<Skill, "id">) => {
-    setSkills((prev) => [...prev, { ...skill, id: Date.now().toString() }]);
+      if (projectsResult.status === "fulfilled" && Array.isArray(projectsResult.value.data)) {
+        setProjects(projectsResult.value.data);
+      }
+
+      if (profileResult.status === "fulfilled" && profileResult.value.data) {
+        setProfile(profileResult.value.data);
+      }
+
+      if (
+        skillsResult.status === "rejected" &&
+        projectsResult.status === "rejected" &&
+        profileResult.status === "rejected"
+      ) {
+        console.warn("API portfolio indisponible, fallback local actif.");
+      }
+
+      setIsLoading(false);
+    };
+
+    void fetchPortfolioData();
+  }, []);
+
+  const loginAdmin = async (payload: AdminCredentials) => {
+    const response = await api.post<{ accessToken: string }>("/auth/admin/login", payload);
+    const token = response.data.accessToken;
+    setAdminToken(token);
+    localStorage.setItem(ADMIN_TOKEN_STORAGE_KEY, token);
   };
 
-  const removeSkill = (id: string) => {
+  const logoutAdmin = () => {
+    setAdminToken("");
+    localStorage.removeItem(ADMIN_TOKEN_STORAGE_KEY);
+    setContactMessages([]);
+  };
+
+  const refreshContactMessages = async () => {
+    if (!adminToken) return;
+    const { data } = await api.get<ContactMessage[]>("/admin/contact-messages", withAdminHeaders(adminToken));
+    setContactMessages(Array.isArray(data) ? data : []);
+  };
+
+  useEffect(() => {
+    if (!adminToken) return;
+    void refreshContactMessages();
+  }, [adminToken]);
+
+  const addSkill = async (skill: Omit<Skill, "id">) => {
+    if (!adminToken) throw new Error("Admin token manquant");
+    const { data } = await api.post<Skill>("/admin/skills", skill, withAdminHeaders(adminToken));
+    setSkills((prev) => [data, ...prev]);
+  };
+
+  const removeSkill = async (id: string) => {
+    if (!adminToken) throw new Error("Admin token manquant");
+    await api.delete(`/admin/skills/${id}`, withAdminHeaders(adminToken));
     setSkills((prev) => prev.filter((s) => s.id !== id));
   };
 
-  const addProject = (project: Omit<Project, "id">) => {
-    setProjects((prev) => [...prev, { ...project, id: Date.now().toString() }]);
+  const addProject = async (project: Omit<Project, "id">) => {
+    if (!adminToken) throw new Error("Admin token manquant");
+    const { data } = await api.post<Project>("/admin/projects", project, withAdminHeaders(adminToken));
+    setProjects((prev) => [data, ...prev]);
   };
 
-  const removeProject = (id: string) => {
+  const removeProject = async (id: string) => {
+    if (!adminToken) throw new Error("Admin token manquant");
+    await api.delete(`/admin/projects/${id}`, withAdminHeaders(adminToken));
     setProjects((prev) => prev.filter((p) => p.id !== id));
   };
 
-  return { skills, projects, isAdmin, setIsAdmin, addSkill, removeSkill, addProject, removeProject };
+  const sendContactMessage = async (payload: { name: string; email: string; subject: string; message: string }) => {
+    await api.post("/portfolio/contact", payload);
+    if (adminToken) {
+      await refreshContactMessages();
+    }
+  };
+
+  const updateProfile = async (payload: Partial<Omit<Profile, "id">>) => {
+    if (!adminToken) throw new Error("Session admin expirée");
+    const { data } = await api.put<Profile>("/admin/profile", payload, withAdminHeaders(adminToken));
+    setProfile(data);
+  };
+
+  return {
+    skills,
+    projects,
+    profile,
+    contactMessages,
+    isAdmin,
+    isLoading,
+    loginAdmin,
+    logoutAdmin,
+    addSkill,
+    removeSkill,
+    addProject,
+    removeProject,
+    updateProfile,
+    refreshContactMessages,
+    sendContactMessage,
+  };
 }

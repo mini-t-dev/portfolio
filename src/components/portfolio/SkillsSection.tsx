@@ -6,8 +6,8 @@ import type { Skill } from "@/hooks/usePortfolioData";
 interface SkillsSectionProps {
   skills: Skill[];
   isAdmin: boolean;
-  onAdd: (skill: Omit<Skill, "id">) => void;
-  onRemove: (id: string) => void;
+  onAdd: (skill: Omit<Skill, "id">) => Promise<void>;
+  onRemove: (id: string) => Promise<void>;
 }
 
 const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps) => {
@@ -15,20 +15,27 @@ const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps)
   const [name, setName] = useState("");
   const [level, setLevel] = useState(80);
   const [category, setCategory] = useState("Frontend");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const categories = [...new Set(skills.map((s) => s.category))];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    onAdd({ name: name.trim(), level, category });
-    setName("");
-    setLevel(80);
-    setShowForm(false);
+    try {
+      await onAdd({ name: name.trim(), level, category });
+      setName("");
+      setLevel(80);
+      setShowForm(false);
+      setSubmitError(null);
+    } catch {
+      setSubmitError("Impossible d'ajouter la compétence (token admin/API).");
+    }
   };
 
   return (
     <section id="skills" className="py-24 relative">
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_20%,hsl(var(--primary)/0.10),transparent_45%),radial-gradient(circle_at_85%_80%,hsl(190_90%_58%/0.08),transparent_45%)]" />
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -67,7 +74,8 @@ const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps)
                         <span className="text-sm font-mono text-primary">{skill.level}%</span>
                         {isAdmin && (
                           <button
-                            onClick={() => onRemove(skill.id)}
+                            onClick={() => void onRemove(skill.id)}
+                            aria-label={`Supprimer ${skill.name}`}
                             className="opacity-0 group-hover:opacity-100 p-1 rounded-md hover:bg-destructive/10 text-destructive transition-all"
                           >
                             <X className="w-3.5 h-3.5" />
@@ -109,8 +117,9 @@ const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps)
                   className="w-full px-4 py-2.5 rounded-lg bg-secondary border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/50 font-body"
                 />
                 <div>
-                  <label className="text-sm text-muted-foreground font-mono mb-1 block">Niveau: {level}%</label>
+                  <label htmlFor="skill-level" className="text-sm text-muted-foreground font-mono mb-1 block">Niveau: {level}%</label>
                   <input
+                    id="skill-level"
                     type="range"
                     min={10}
                     max={100}
@@ -120,6 +129,7 @@ const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps)
                   />
                 </div>
                 <select
+                  aria-label="Categorie de competence"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-lg bg-secondary border border-border text-foreground focus:outline-none focus:border-primary/50"
@@ -136,6 +146,7 @@ const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps)
                     Annuler
                   </button>
                 </div>
+                {submitError && <p className="text-xs text-rose-600">{submitError}</p>}
               </form>
             )}
           </motion.div>
@@ -144,5 +155,4 @@ const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps)
     </section>
   );
 };
-
 export default SkillsSection;
