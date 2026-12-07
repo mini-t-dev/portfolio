@@ -23,7 +23,7 @@ const Navbar = () => {
         <div className="flex items-center gap-2 cursor-pointer select-none">
           <Code2 className="w-6 h-6 text-primary" />
           <span className="font-mono font-bold text-lg text-foreground">
-            dev<span className="text-primary">.portfolio</span>
+            mini-t-dev
           </span>
         </div>
 

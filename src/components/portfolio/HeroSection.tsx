@@ -28,13 +28,13 @@ const HeroSection = ({ profile }: HeroSectionProps) => {
             transition={{ duration: 0.7 }}
           >
             <p className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border/70 bg-card/70 text-primary text-xs font-mono uppercase tracking-wider mb-6">
-              Portfolio 2026
+              
             </p>
 
             <h1 className="font-heading font-bold text-[3.1rem] md:text-[5.8rem] leading-[0.9] text-foreground max-w-[760px]">
               Full-Stack
               <br />
-              <span className="text-primary">Coder</span> & more
+              <span className="text-primary">développeur</span>
             </h1>
 
             <p className="mt-5 text-muted-foreground text-lg leading-relaxed max-w-xl">
@@ -76,35 +76,37 @@ const HeroSection = ({ profile }: HeroSectionProps) => {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.75, delay: 0.1 }}
-            className="relative h-[600px] flex items-center justify-center group"
-            style={{ perspective: "1000px" }}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+            className="relative flex items-center justify-center xl:justify-end"
           >
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-primary/15 blur-3xl pointer-events-none" />
+            {/* Halo lumineux derrière l'image */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] h-[420px] md:w-[520px] md:h-[520px] rounded-full bg-primary/20 blur-[120px] pointer-events-none" />
 
             <motion.div
-              className="relative w-full max-w-sm transform-style-3d"
-              whileHover={{ scale: 1.05 }}
-              style={{ rotateX: 0, rotateY: 0 }}
+              className="relative w-full max-w-[380px] md:max-w-[420px]"
+              whileHover={{ y: -6 }}
+              transition={{ type: "spring", stiffness: 180, damping: 18 }}
             >
-              <div className="relative bg-card/60 backdrop-blur-sm rounded-2xl border border-border/70 p-4 shadow-2xl shadow-primary/5">
-                <div className="aspect-[3/4] rounded-2xl overflow-hidden relative bg-gradient-to-b from-primary/10 via-background to-background/50 border border-border/70 shadow-[0_30px_80px_-45px_hsl(var(--primary)/0.65)]">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_10%,hsl(var(--primary)/0.18),transparent_42%),radial-gradient(circle_at_88%_82%,hsl(var(--accent)/0.12),transparent_48%)] opacity-80" />
-                  
-                  <img
-                    src="/img_portfolio.png"
-                    alt={profile.displayName || "Portfolio"}
-                    className="relative z-10 w-full h-full object-cover object-center"
-                  />
+              {/* Cadre décalé décoratif */}
+              <div className="absolute -inset-3 rounded-[2rem] pointer-events-none" />
 
-                  {/* glare + depth */}
-                  <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/15 via-transparent to-white/10" />
-                  
-                  {/* modern ring */}
-                  <div className="absolute -inset-px rounded-2xl border border-[hsl(var(--primary)/0.35)] opacity-60 pointer-events-none" />
-                </div>
+              {/* Conteneur image */}
+              <div className="relative aspect-[4/5] rounded-[1.75rem] overflow-hidden bg-gradient-to-b from-primary/10 to-background shadow-[0_40px_80px_-40px_hsl(var(--primary)/0.55)]">
+                <img
+                  src="/img_portfl.png"
+                  alt={profile.displayName || "Portfolio"}
+                  loading="eager"
+                  draggable={false}
+                  className="absolute inset-0 w-full h-full object-cover object-top select-none"
+                />
+
+                {/* Fondu bas : l'image se fond dans le fond de la page */}
+                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background/90 via-background/30 to-transparent pointer-events-none" />
+
+                {/* Reflet léger en haut */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none" />
               </div>
             </motion.div>
           </motion.div>

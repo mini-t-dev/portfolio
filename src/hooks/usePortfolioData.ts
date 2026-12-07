@@ -22,7 +22,7 @@ export interface Profile {
   displayName: string;
   title: string;
   bio: string;
-  photoUrl: string;
+  photoUrl: Blob | string;
   githubUrl: string;
   linkedinUrl: string;
   email: string;
@@ -45,30 +45,31 @@ export interface ContactMessage {
 const defaultSkills: Skill[] = [
   { id: "1", name: "React.js", level: 95, category: "Frontend" },
   { id: "2", name: "TypeScript", level: 90, category: "Frontend" },
-  { id: "3", name: "Node.js", level: 85, category: "Backend" },
+  { id: "3", name: "Express", level: 85, category: "Backend" },
   { id: "4", name: "Python", level: 80, category: "Backend" },
   { id: "5", name: "PostgreSQL", level: 75, category: "Database" },
   { id: "6", name: "Docker", level: 70, category: "DevOps" },
   { id: "7", name: "Git", level: 90, category: "Tools" },
   { id: "8", name: "Tailwind CSS", level: 92, category: "Frontend" },
+  { id: "9", name: "MySQL", level: 92, category: "Database" },
 ];
 
 const defaultProjects: Project[] = [
   {
     id: "1",
-    title: "E-Commerce Platform",
-    description: "Application e-commerce complète avec panier, paiement Stripe et tableau de bord admin.",
-    tags: ["React", "Node.js", "PostgreSQL", "Stripe"],
-    link: "#",
-    image: "",
+    title: "Resolution de problème de transport",
+    description: "Application qui resoudre le probleme de transport en utilisant l'algorithme de Stepping Stone et le minimum ligne",
+    tags: ["React", "Javascript"],
+    link: "https://recherche-operationelle.vercel.app/",
+    image: "https://media.licdn.com/dms/image/v2/C560BAQGpCrkBpxd5qQ/company-logo_200_200/company-logo_200_200/0/1639222873909?e=2147483647&v=beta&t=GvOhDuZMJSX1PKhDwL8npS9KaHMfICebXRx8Lc_DERc",
   },
   {
     id: "2",
-    title: "Task Manager Pro",
-    description: "Gestionnaire de tâches collaboratif avec temps réel, drag & drop et notifications.",
-    tags: ["React", "Socket.io", "MongoDB"],
-    link: "#",
-    image: "",
+    title: "Tsarasoa hotel",
+    description: "Application de gestion pour un hôtel avec les activités pour les touristes et les clients",
+    tags: ["React", "Express", "MySQL"],
+    link: "https://tsarasoa-black.vercel.app/",
+    image: "https://www.shutterstock.com/image-vector/hotel-app-icon-260nw-1371391235.jpg",
   },
   {
     id: "3",
@@ -87,8 +88,8 @@ const defaultProfile: Profile = {
   displayName: "Michel",
   title: "Developpeur Full-Stack",
   bio: "Je conçois des produits web et mobile robustes avec un rendu moderne et performant.",
-  photoUrl: "",
-  githubUrl: "#",
+  photoUrl: "/public/img_portfl.png",
+  githubUrl: "https://github.com/mini-t-dev",
   linkedinUrl: "#",
   email: "tovonirinamichel@gmail.com",
 };
