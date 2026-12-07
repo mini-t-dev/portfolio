@@ -34,7 +34,7 @@ const SkillsSection = ({ skills, isAdmin, onAdd, onRemove }: SkillsSectionProps)
   };
 
   return (
-    <section id="skills" className="py-24 relative">
+    <section id="skills" className="py-24 relative scroll-mt-24">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_15%_20%,hsl(var(--primary)/0.10),transparent_45%),radial-gradient(circle_at_85%_80%,hsl(190_90%_58%/0.08),transparent_45%)]" />
       <div className="container mx-auto px-6">
         <motion.div

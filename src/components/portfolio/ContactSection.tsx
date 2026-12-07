@@ -19,25 +19,39 @@ const ContactSection = ({ onSubmitMessage }: ContactSectionProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setStatus(null);
+
+    const payload = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      subject: formData.subject.trim(),
+      message: formData.message.trim(),
+    };
+
     try {
-      // Direct mailto link generation
-      const mailtoLink = `mailto:tovonirinamichel@gmail.com?subject=${encodeURIComponent(
-        formData.subject
-      )}&body=${encodeURIComponent(`Nom: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`)}`;
-      
-      window.location.href = mailtoLink;
+      await onSubmitMessage(payload);
 
       setFormData({ name: "", email: "", subject: "", message: "" });
-      setStatus("Prêt à envoyer via votre client mail.");
+      setStatus("Message envoyé. Je vous répondrai dès que possible.");
     } catch {
-      setStatus("Impossible de préparer le message.");
+      // Fallback: si l'API n'est pas dispo, on envoie via mailto
+      try {
+        const mailtoLink = `mailto:tovonirinamichel@gmail.com?subject=${encodeURIComponent(
+          payload.subject
+        )}&body=${encodeURIComponent(`Nom: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`)}`;
+
+        window.location.href = mailtoLink;
+        setStatus("Problème de connexion : ouverture de votre client mail…");
+      } catch {
+        setStatus("Impossible d'envoyer le message. Réessayez plus tard.");
+      }
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section id="contact" className="py-24 relative">
+    <section id="contact" className="py-24 relative scroll-mt-24">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}

@@ -32,6 +32,14 @@ const Navbar = () => {
             <a
               key={link.href}
               href={link.href}
+              onClick={(e) => {
+                const targetId = link.href.replace(/^#/, "");
+                const el = document.getElementById(targetId);
+                if (el) {
+                  e.preventDefault();
+                  el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              }}
               className="text-muted-foreground hover:text-primary transition-colors font-medium text-sm tracking-wide"
             >
               {link.label}
